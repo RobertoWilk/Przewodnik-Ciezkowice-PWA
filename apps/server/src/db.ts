@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { seedItineraries, seedPlacePhotos, seedPlaces, seedRoutes } from './seedData.js';
-import type { AppSettingsInput, ItineraryGroupInput, ItineraryInput, PlaceGroupInput, PlaceInput, PlacePhotoInput, RouteGroupInput, RouteInput } from './types.js';
+import type { AppSettingsInput, ItineraryGroupInput, PlaceGroupInput, PlacePhotoInput, RouteGroupInput} from './types.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -231,6 +231,36 @@ export function initializeSchema() {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS places_en (
+        places_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        short_description TEXT NOT NULL,
+        description TEXT NOT NULL,
+        opening_hours TEXT,
+        ticket_info TEXT,
+        tags TEXT NOT NULL DEFAULT '[]',
+        fun_fact TEXT,
+        PRIMARY KEY(places_id)
+    );
+
+
+    CREATE TABLE IF NOT EXISTS routes_en (
+        route_id INTEGER,
+        title TEXT NOT NULL,
+        duration TEXT NOT NULL,
+        description TEXT NOT NULL,
+        points_json TEXT NOT NULL,
+        PRIMARY KEY(route_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS itineraries_en (
+        itin_id INTEGER,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL,
+        days_json TEXT NOT NULL,
+        PRIMARY KEY(itin_id)
+    );
   `);
   migrateUsersRoleSchema();
 }
@@ -413,8 +443,8 @@ export function insertPlace(placeGroup: PlaceGroupInput) {
   );
 
   run(
-    `INSERT INTO places (
-      place_id, name, short_description, description, opening_hours, ticket_info, tags, fun_fact
+    `INSERT INTO places_en (
+      places_id, name, short_description, description, opening_hours, ticket_info, tags, fun_fact
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       place.id,
@@ -613,11 +643,11 @@ export function seedIfEmpty() {
     ]);
   }
 
-  /*
+  
   const placesCount = getOne<{ count: number }>('SELECT COUNT(*) AS count FROM places')?.count ?? 0;
   if (placesCount === 0) {
     seedPlaces.forEach(insertPlace);
-  } */
+  } 
 
   const photosCount = getOne<{ count: number }>('SELECT COUNT(*) AS count FROM place_photos')?.count ?? 0;
   if (photosCount === 0) {
@@ -627,17 +657,15 @@ export function seedIfEmpty() {
     });
   }
 
-  /*
   const routesCount = getOne<{ count: number }>('SELECT COUNT(*) AS count FROM routes')?.count ?? 0;
   if (routesCount === 0) {
     seedRoutes.forEach(insertRoute);
-  } */
+  }
 
-    /*
   const itinerariesCount = getOne<{ count: number }>('SELECT COUNT(*) AS count FROM itineraries')?.count ?? 0;
   if (itinerariesCount === 0) {
     seedItineraries.forEach(insertItinerary);
-  }*/
+  }
 }
 
 export function getAppSettings() {
