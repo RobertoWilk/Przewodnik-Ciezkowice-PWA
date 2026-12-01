@@ -88,9 +88,9 @@ export function MapPage({ token }: MapPageProps) {
       maxZoom: 18
     });
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+  attribution: '&copy; OpenStreetMap'
 }).addTo(map);
 
     markersLayer.current = L.layerGroup().addTo(map);
