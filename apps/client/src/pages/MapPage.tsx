@@ -88,10 +88,10 @@ export function MapPage({ token }: MapPageProps) {
       maxZoom: 18
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap'
-    }).addTo(map);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+}).addTo(map);
 
     markersLayer.current = L.layerGroup().addTo(map);
     routesLayer.current = L.layerGroup().addTo(map);
