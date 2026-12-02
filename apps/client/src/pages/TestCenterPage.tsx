@@ -136,9 +136,9 @@ function testDefinitions(lang: LanguageCode, token?: string): TestDefinition[] {
 
   return [
     endpointTest('api-health', 'API', localization.test_name_1[lang], '/health', lang),
-    endpointTest('api-places', 'API', localization.test_name_2[lang], '/places', lang, (data) => Array.isArray(data) && data.length > 0),
-    endpointTest('api-routes', 'API', localization.test_name_3[lang], '/routes', lang, (data) => Array.isArray(data)),
-    endpointTest('api-itineraries', 'API', localization.test_name_4[lang], '/itineraries', lang, (data) => Array.isArray(data)),
+    endpointTest('api-places', 'API', localization.test_name_2[lang], '/places', lang, (data) => Array.isArray(data?.pl) && data.pl.length > 0 && Array.isArray(data?.en)),
+    endpointTest('api-routes', 'API', localization.test_name_3[lang], '/routes', lang, (data) => Array.isArray(data?.pl) && Array.isArray(data?.en)),
+    endpointTest('api-itineraries', 'API', localization.test_name_4[lang], '/itineraries', lang, (data) => Array.isArray(data?.pl) && Array.isArray(data?.en)),
     endpointTest('api-settings', 'API', localization.test_name_5[lang], '/settings', lang, (data) => Boolean(data.appTitle)),
     {
       id: 'security-headers',
