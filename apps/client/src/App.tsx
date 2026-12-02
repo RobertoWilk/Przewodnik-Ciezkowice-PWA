@@ -36,6 +36,43 @@ export function App() {
   const language = useLangStore((state) => state.language);
   const changeLang = useLangStore((state) => state.changeLang);
 
+    function navigate(nextView: ViewName, placeSlug?: string) {
+    const nextState = {
+      view: nextView,
+      placeSlug,
+    };
+
+      window.history.pushState(nextState, '', window.location.pathname);
+    setView(nextView);
+    setSelectedPlaceSlug(placeSlug);
+  }
+
+  function goBack() {
+    if (window.history.state?.view) {
+      window.history.back();
+    } else {
+      navigate('home');
+    }
+  }
+
+  useEffect(() => {
+   function handlePopState(event: PopStateEvent) {
+    const state = event.state as {
+      view?: ViewName;
+      placeSlug?: string;
+    } | null;
+
+    setView(state?.view ?? 'home');
+    setSelectedPlaceSlug(state?.placeSlug);
+   }
+
+   window.addEventListener('popstate', handlePopState);
+
+   return () => {
+    window.removeEventListener('popstate', handlePopState);
+   };
+  }, []);
+
   useEffect(() => {
     if (!token) return;
     api
@@ -77,8 +114,7 @@ export function App() {
   }
 
   function openPlace(place: Place) {
-    setSelectedPlaceSlug(place.slug);
-    setView('place');
+    navigate('place', place.slug);
   }
 
   return (
@@ -89,16 +125,16 @@ export function App() {
         user={user}
         onOpenAuth={() => setAuthOpen(true)}
         onLogout={logout}
-        onOpenProfile={() => setView('profile')}
-        onOpenSettings={() => setView('settings')}
+        onOpenProfile={() => navigate('profile')}
+        onOpenSettings={() => navigate('settings')}
         language={language}
         onToggleLanguage={changeLang}
       />
-      {view === 'home' && <HomePage onNavigate={setView} />}
+      {view === 'home' && <HomePage onNavigate={navigate} />}
       {view === 'map' && <MapPage token={token} />}
-      {view === 'nearby' && <NearbyPage onOpenPlace={openPlace} onShowMap={() => setView('map')} />}
-      {view === 'places' && <PlacesPage token={token} onOpenAuth={() => setAuthOpen(true)} onShowMap={() => setView('map')} onOpenPlace={openPlace} />}
-      {view === 'place' && <PlaceDetailsPage slug={selectedPlaceSlug} token={token} onBack={() => setView('places')} onShowMap={() => setView('map')} onOpenAuth={() => setAuthOpen(true)} />}
+      {view === 'nearby' && <NearbyPage onOpenPlace={openPlace} onShowMap={() => navigate('map')} />}
+      {view === 'places' && <PlacesPage token={token} onOpenAuth={() => setAuthOpen(true)} onShowMap={() => navigate('map')} onOpenPlace={openPlace} />}
+      {view === 'place' && <PlaceDetailsPage slug={selectedPlaceSlug} token={token} onBack={goBack} onShowMap={() => navigate('map')} onOpenAuth={() => setAuthOpen(true)} />}}
       {view === 'gallery' && <GalleryPage onOpenPlace={openPlace} />}
       {view === 'planner' && <PlannerPage onOpenPlace={openPlace} />}
       {view === 'itineraries' && <ItinerariesPage />}
