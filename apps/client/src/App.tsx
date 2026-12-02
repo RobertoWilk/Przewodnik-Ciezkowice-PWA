@@ -130,7 +130,7 @@ export function App() {
         language={language}
         onToggleLanguage={changeLang}
       />
-      {view === 'home' && <HomePage onNavigate={navigate} />}
+      {view === 'home' && (<HomePage onNavigate={navigate} onOpenPlace={openPlace} />)}
       {view === 'map' && <MapPage token={token} />}
       {view === 'nearby' && <NearbyPage onOpenPlace={openPlace} onShowMap={() => navigate('map')} />}
       {view === 'places' && <PlacesPage token={token} onOpenAuth={() => setAuthOpen(true)} onShowMap={() => navigate('map')} onOpenPlace={openPlace} />}
