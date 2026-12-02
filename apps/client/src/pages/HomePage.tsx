@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PlaceCard } from '../components/PlaceCard';
 import { api } from '../lib/api';
-import type { PlaceGroup, PlacesGroup, Stats, ViewName } from '../types';
+import type { Place, PlaceGroup, PlacesGroup, Stats, ViewName } from '../types';
 
 import { localization } from '../localization';
 import { useLangStore } from '../stores/LangStore';
@@ -9,9 +9,10 @@ import { LanguageCode } from '../types/Language';
 
 interface HomePageProps {
   onNavigate: (view: ViewName) => void;
+  onOpenPlace: (place: Place) => void;
 }
 
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage({ onNavigate, onOpenPlace }: HomePageProps) {
 
   const lang: LanguageCode = useLangStore((store) => store.language);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -110,7 +111,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       {!isLoading && (
         <div className="cards-grid compact">
           {featured?.pl.map((place, index) => (
-            <PlaceCard key={place.id} place={place} placeEn={featured?.en[index]} onShowOnMap={() => onNavigate('map')} />
+            <PlaceCard key={place.id} place={place} placeEn={featured?.en[index]} onOpenPlace={() => onOpenPlace(place)} onShowOnMap={() => onNavigate('map')} />
           ))}
         </div>
       )}
