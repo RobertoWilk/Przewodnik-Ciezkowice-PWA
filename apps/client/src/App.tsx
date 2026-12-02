@@ -134,7 +134,7 @@ export function App() {
       {view === 'map' && <MapPage token={token} />}
       {view === 'nearby' && <NearbyPage onOpenPlace={openPlace} onShowMap={() => navigate('map')} />}
       {view === 'places' && <PlacesPage token={token} onOpenAuth={() => setAuthOpen(true)} onShowMap={() => navigate('map')} onOpenPlace={openPlace} />}
-      {view === 'place' && <PlaceDetailsPage slug={selectedPlaceSlug} token={token} onBack={goBack} onShowMap={() => navigate('map')} onOpenAuth={() => setAuthOpen(true)} />}}
+      {view === 'place' && <PlaceDetailsPage slug={selectedPlaceSlug} token={token} onBack={goBack} onShowMap={() => navigate('map')} onOpenAuth={() => setAuthOpen(true)} />}
       {view === 'gallery' && <GalleryPage onOpenPlace={openPlace} />}
       {view === 'planner' && <PlannerPage onOpenPlace={openPlace} />}
       {view === 'itineraries' && <ItinerariesPage />}
