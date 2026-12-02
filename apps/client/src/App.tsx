@@ -121,7 +121,7 @@ export function App() {
     <div className="app-shell">
       <Header
         activeView={view}
-        onNavigate={setView}
+        onNavigate={navigate}
         user={user}
         onOpenAuth={() => setAuthOpen(true)}
         onLogout={logout}
