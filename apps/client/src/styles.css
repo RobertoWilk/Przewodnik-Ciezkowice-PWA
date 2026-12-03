@@ -2544,3 +2544,18 @@ body.dark-theme .test-result.failed .test-status-pill {
     display: none;
   }
 }
+
+.place-title-link {
+  border: none;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.place-title-link:hover {
+  text-decoration: underline;
+}
