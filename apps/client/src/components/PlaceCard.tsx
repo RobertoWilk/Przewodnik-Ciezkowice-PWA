@@ -29,7 +29,7 @@ export function PlaceCard({ place, placeEn, favorite, onToggleFavorite, onShowOn
         {place.photos.length > 1 && <span className="photo-count-badge">📷 {place.photos.length}</span>}
       </div>
       <div className="place-content">
-        <h3>{placeLang.name}</h3>
+        <h3><button type="button" className="place-title-link" onClick={() => onOpenPlace?.(place)}>{placeLang.name}</button></h3>
         <p>{placeLang.shortDescription}</p>
         <div className="tag-list">
           {placeLang.tags.slice(0, 4).map((tag) => (
