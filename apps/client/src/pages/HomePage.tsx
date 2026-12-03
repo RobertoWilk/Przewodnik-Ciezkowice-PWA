@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { PlaceCard } from '../components/PlaceCard';
 import { api } from '../lib/api';
