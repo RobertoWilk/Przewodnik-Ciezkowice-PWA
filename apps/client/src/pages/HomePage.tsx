@@ -174,9 +174,3 @@ export function HomePage({ onNavigate, onOpenPlace }: HomePageProps) {
     </main>
   );
 }
-
-
-
-    </main>
-  );
-}
