@@ -68,44 +68,48 @@ export function HomePage({ onNavigate, onOpenPlace }: HomePageProps) {
             </button>
           </div>
         </div>
-        <div className="hero-panel">
-  <h2>{localization.home_aside_head[lang]}</h2>
-  <ul>
-    <li>
-      <button className="module-link" onClick={() => onNavigate('map')}>
-        {localization.home_aside_p1[lang]}
-      </button>
-    </li>
-    <li>
-      <button className="module-link" onClick={() => onNavigate('places')}>
-        {localization.home_aside_p2[lang]}
-      </button>
-    </li>
-    <li>
-      <button className="module-link" onClick={() => onNavigate('itineraries')}>
-        {localization.home_aside_p3[lang]}
-      </button>
-    </li>
-    <li>
-      <button className="module-link" onClick={() => onNavigate('places')}>
-        {localization.home_aside_p4[lang]}
-      </button>
-    </li>
-    <li>
-      <button className="module-link" onClick={() => onNavigate('admin')}>
-        {localization.home_aside_p5[lang]}
-      </button>
-    </li>
-    <li>
-      <button
-        className="module-link"
-        onClick={() => document.getElementById('home-statistics')?.scrollIntoView({ behavior: 'smooth' })}
-      >
-        📊 {localization.home_statistics[lang]}
-      </button>
-    </li>
-  </ul>
-</div>
+                <div className="hero-panel">
+          <h2>{localization.home_aside_head[lang]}</h2>
+          <ul>
+            <li>
+              <button className="module-link" onClick={() => onNavigate('map')}>
+                {localization.home_aside_p1[lang]}
+              </button>
+            </li>
+            <li>
+              <button className="module-link" onClick={() => onNavigate('places')}>
+                {localization.home_aside_p2[lang]}
+              </button>
+            </li>
+            <li>
+              <button className="module-link" onClick={() => onNavigate('itineraries')}>
+                {localization.home_aside_p3[lang]}
+              </button>
+            </li>
+            <li>
+              <button className="module-link" onClick={() => onNavigate('places')}>
+                {localization.home_aside_p4[lang]}
+              </button>
+            </li>
+            <li>
+              <button className="module-link" onClick={() => onNavigate('admin')}>
+                {localization.home_aside_p5[lang]}
+              </button>
+            </li>
+            <li>
+              <button
+                className="module-link"
+                onClick={() =>
+                  document.getElementById('home-statistics')?.scrollIntoView({
+                    behavior: 'smooth'
+                  })
+                }
+              >
+                📊 {localization.home_statistics[lang]}
+              </button>
+            </li>
+          </ul>
+        </div>
 </section>
 
       <section id="home-statistics" className="stats-grid" aria-label="Statystyki aplikacji">
@@ -147,6 +151,7 @@ export function HomePage({ onNavigate, onOpenPlace }: HomePageProps) {
     </main>
   );
 }
+
 
 
     </main>
