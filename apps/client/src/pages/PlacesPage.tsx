@@ -19,14 +19,24 @@ export function PlacesPage({ token, onOpenAuth, onShowMap, onOpenPlace }: Places
   const lang: LanguageCode = useLangStore((store) => store.language);
   const categoryLabels = useCategoryLabels();
   const [places, setPlaces] = useState<PlacesGroup | null>(null);
-  const [favorites, setFavorites] = useState<PlacesGroup>({pl: [], en: []});
+  const [favorites, setFavorites] = useState<PlacesGroup>(() => {
+    const saved = localStorage.getItem('favoritePlaces');
+
+    if (!saved) return { pl: [], en: [] };
+
+    try {
+      return JSON.parse(saved) as PlacesGroup;
+    } catch {
+      return { pl: [], en: [] };
+    }
+  });
   const [categories, setCategories] = useState<CategoryStat[]>([]);
   const [category, setCategory] = useState<PlaceCategory | 'all'>('all');
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState('');
 
   const [arePlacesLoading, setArePlacesLoading] = useState(true);
-  const [areFavoritesLoading, setAreFavoritesLoading] = useState(true);  
+    
 
 
   useEffect(() => {
@@ -37,36 +47,32 @@ export function PlacesPage({ token, onOpenAuth, onShowMap, onOpenPlace }: Places
     loadPlaces().catch(console.error);
   }, [category]);
 
-  useEffect(() => {
-    let cancelled = false;
-      
-    async function fetchFavorites() {
-      if (!token) {
-        setFavorites({ pl: [], en: [] });
-        return;
-      }
+useEffect(() => {
+  if (!token) return;
 
-      try {
-        const data = await api.favorites(token);
-        if (!cancelled) setFavorites(data);
-      } catch (error) {
-        console.error('Błąd pobierania ulubionych miejsc: ', error);
-        if (!cancelled) {
-          setMessage(
-            error instanceof Error ? error.message : 'Nie udało się pobrać ulubionych miejsc.'
-          );
-        }
-      }
+  let cancelled = false;
+
+  async function fetchFavorites() {
+    try {
+      const data = await api.favorites(token!);
+      if (!cancelled) setFavorites(data);
+    } catch (error) {
+      console.error('Błąd pobierania ulubionych miejsc:', error);
     }
+  }
 
-    fetchFavorites();
+  fetchFavorites();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
+  return () => {
+    cancelled = true;
+  };
+}, [token]);
 
   const favoriteIds = useMemo(() => new Set(favorites.pl.map((item) => item.id)), [favorites]);
+
+  useEffect(() => {
+    localStorage.setItem('favoritePlaces', JSON.stringify(favorites));
+  }, [favorites]);
 
   async function loadPlaces() {
     //const result = await api.places({ q: query, category });
@@ -93,45 +99,27 @@ export function PlacesPage({ token, onOpenAuth, onShowMap, onOpenPlace }: Places
     if (query.trim()) await api.saveSearch(query.trim(), token).catch(() => undefined);
   }
 
-  async function toggleFavorite(place: Place) {
-    if (!token) {
-      onOpenAuth();
-      return;
-    }
-    
-    setMessage('');
+   function toggleFavorite(place: Place) {
+  const placeEn = places?.en.find((item) => item.id === place.id);
 
-    try {
-      if (favoriteIds.has(place.id)) {
-        await api.removeFavorite(place.id, token);
+  if (favoriteIds.has(place.id)) {
+    setFavorites((current) => ({
+      pl: current.pl.filter((item) => item.id !== place.id),
+      en: current.en.filter((item) => item.id !== place.id),
+    }));
 
-        setFavorites((current) => ({
-          pl: current.pl.filter((item) => item.id !== place.id),
-          en: current.en.filter((item) => item.id !== place.id),
-        }));
+    setMessage(localization.plcs_unfav[lang]);
+  } else {
+    setFavorites((current) => ({
+      pl: [...current.pl.filter((item) => item.id !== place.id), place],
+      en: placeEn
+        ? [...current.en.filter((item) => item.id !== place.id), placeEn]
+        : current.en,
+    }));
 
-        setMessage(localization.plcs_unfav[lang]);
-      } else {
-        await api.addFavorite(place.id, token);
-
-        const placeEn =places?.en.find((item) => item.id === place.id);
-
-        setFavorites((current) => ({
-          pl: [...current.pl.filter((item) => item.id !== place.id), place],
-          en: placeEn
-            ? [...current.en.filter((item) => item.id !== place.id), placeEn]
-            : current.en,
-        }));
-
-        setMessage(localization.plcs_fav[lang]);
-      }
-    } catch (error) {
-      console.error('Błąd aktualizacji ulubionych:', error);
-      setMessage(
-        error instanceof Error ? error.message : 'Nie udało się zaktualizować ulubionych.'
-      );
-    }
+    setMessage(localization.plcs_fav[lang]);
   }
+}
 
   return (
     <main className="page">
@@ -177,4 +165,5 @@ export function PlacesPage({ token, onOpenAuth, onShowMap, onOpenPlace }: Places
     </main>
   );
 }
+
 
