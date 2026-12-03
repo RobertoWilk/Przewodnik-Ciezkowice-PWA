@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PlaceCard } from '../components/PlaceCard';
 import { api } from '../lib/api';
-import type { Place, PlaceGroup, PlacesGroup, Stats, ViewName } from '../types';
+import type { Place, PlacesGroup, Stats, ViewName } from '../types';
 
 import { localization } from '../localization';
 import { useLangStore } from '../stores/LangStore';
@@ -69,18 +69,46 @@ export function HomePage({ onNavigate, onOpenPlace }: HomePageProps) {
           </div>
         </div>
         <div className="hero-panel">
-          <h2>{localization.home_aside_head[lang]}</h2>
-          <ul>
-            <li>{localization.home_aside_p1[lang]}</li>
-            <li>{localization.home_aside_p2[lang]}</li>
-            <li>{localization.home_aside_p3[lang]}</li>
-            <li>{localization.home_aside_p4[lang]}</li>
-            <li>{localization.home_aside_p5[lang]}</li>
-          </ul>
-        </div>
-      </section>
+  <h2>{localization.home_aside_head[lang]}</h2>
+  <ul>
+    <li>
+      <button className="module-link" onClick={() => onNavigate('map')}>
+        {localization.home_aside_p1[lang]}
+      </button>
+    </li>
+    <li>
+      <button className="module-link" onClick={() => onNavigate('places')}>
+        {localization.home_aside_p2[lang]}
+      </button>
+    </li>
+    <li>
+      <button className="module-link" onClick={() => onNavigate('itineraries')}>
+        {localization.home_aside_p3[lang]}
+      </button>
+    </li>
+    <li>
+      <button className="module-link" onClick={() => onNavigate('places')}>
+        {localization.home_aside_p4[lang]}
+      </button>
+    </li>
+    <li>
+      <button className="module-link" onClick={() => onNavigate('admin')}>
+        {localization.home_aside_p5[lang]}
+      </button>
+    </li>
+    <li>
+      <button
+        className="module-link"
+        onClick={() => document.getElementById('home-statistics')?.scrollIntoView({ behavior: 'smooth' })}
+      >
+        📊 {localization.home_statistics[lang]}
+      </button>
+    </li>
+  </ul>
+</div>
+</section>
 
-      <section className="stats-grid" aria-label="Statystyki aplikacji">
+      <section id="home-statistics" className="stats-grid" aria-label="Statystyki aplikacji">
         <article>
           <strong>{stats?.totalPlaces ?? '—'}</strong>
           <span>{localization.home_stat1[lang]}</span>
@@ -115,6 +143,11 @@ export function HomePage({ onNavigate, onOpenPlace }: HomePageProps) {
           ))}
         </div>
       )}
+
+    </main>
+  );
+}
+
 
     </main>
   );
