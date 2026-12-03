@@ -19,7 +19,7 @@ export function PlacesPage({ token, onOpenAuth, onShowMap, onOpenPlace }: Places
   const lang: LanguageCode = useLangStore((store) => store.language);
   const categoryLabels = useCategoryLabels();
   const [places, setPlaces] = useState<PlacesGroup | null>(null);
-  const [favorites, setFavorites] = useState<PlacesGroup | null>(null);
+  const [favorites, setFavorites] = useState<PlacesGroup>({pl: [], en: []});
   const [categories, setCategories] = useState<CategoryStat[]>([]);
   const [category, setCategory] = useState<PlaceCategory | 'all'>('all');
   const [query, setQuery] = useState('');
@@ -38,26 +38,35 @@ export function PlacesPage({ token, onOpenAuth, onShowMap, onOpenPlace }: Places
   }, [category]);
 
   useEffect(() => {
-    //if (token) api.favorites(token).then(setFavorites).catch(console.error);
-    //else setFavorites([]);
-
-    const fetchFavorites = async () => {
-      try {
-        if (!token) throw "Cannot fetch 'favourites' data - token is undefined.";
-        const data = await api.favorites(token);
-        setFavorites(data);
-      } catch (error) {
-        console.error("Błąd pobierania danych miejsc:", error);
-        setFavorites(null);
-      } finally {
-        setAreFavoritesLoading(false);
+    let cancelled = false;
+      
+    async function fetchFavorites() {
+      if (!token) {
+        setFavorites({ pl: [], en: [] });
+        return;
       }
-    };
+
+      try {
+        const data = await api.favorites(token);
+        if (!cancelled) setFavorites(data);
+      } catch (error) {
+        console.error('Błąd pobierania ulubionych miejsc: ', error);
+        if (!cancelled) {
+          setMessage(
+            error instanceof Error ? error.message : 'Nie udało się pobrać ulubionych miejsc.'
+          );
+        }
+      }
+    }
 
     fetchFavorites();
+
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
-  const favoriteIds = useMemo(() => new Set(favorites?.pl.map((item) => item.id)), [favorites]);
+  const favoriteIds = useMemo(() => new Set(favorites.pl.map((item) => item.id)), [favorites]);
 
   async function loadPlaces() {
     //const result = await api.places({ q: query, category });
@@ -89,26 +98,38 @@ export function PlacesPage({ token, onOpenAuth, onShowMap, onOpenPlace }: Places
       onOpenAuth();
       return;
     }
-    if (!favorites) return;
+    
+    setMessage('');
 
-    if (favoriteIds.has(place.id)) {
-      await api.removeFavorite(place.id, token);
+    try {
+      if (favoriteIds.has(place.id)) {
+        await api.removeFavorite(place.id, token);
 
-      const favFilteredPl = favorites.pl.filter((item) => item.id !== place.id);
-      const favFilteredEn = favorites.en.filter((item) => item.id !== place.id);
+        setFavorites((current) => ({
+          pl: current.pl.filter((item) => item.id !== place.id),
+          en: current.en.filter((item) => item.id !== place.id),
+        }));
 
-      setFavorites({pl: favFilteredPl, en: favFilteredEn});
-      setMessage(localization.plcs_unfav[lang]);
-    } else {
-      await api.addFavorite(place.id, token);
-      const placeLang = places?.en.filter((item) => item.id === place.id)[0];
-      setFavorites((current) => {
-        if (!current || !placeLang) return current;
-        current.pl.push(place);
-        current.en.push(placeLang);
-        return current;
-      });
-      setMessage(localization.plcs_fav[lang]);
+        setMessage(localization.plcs_unfav[lang]);
+      } else {
+        await api.addFavorite(place.id, token);
+
+        const placeEn =places?.en.find((item) => item.id === place.id);
+
+        setFavorites((current) => ({
+          pl: [...current.pl.filter((item) => item.id !== place.id), place],
+          en: placeEn
+            ? [...current.en.filter((item) => item.id !== place.id), placeEn]
+            : current.en,
+        }));
+
+        setMessage(localization.plcs_fav[lang]);
+      }
+    } catch (error) {
+      console.error('Błąd aktualizacji ulubionych:', error);
+      setMessage(
+        error instanceof Error ? error.message : 'Nie udało się zaktualizować ulubionych.'
+      );
     }
   }
 
@@ -156,3 +177,4 @@ export function PlacesPage({ token, onOpenAuth, onShowMap, onOpenPlace }: Places
     </main>
   );
 }
+
