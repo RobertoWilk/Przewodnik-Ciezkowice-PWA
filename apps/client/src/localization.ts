@@ -79,6 +79,7 @@ export const localization = {
     home_aside_p3: {pl: '🥾 szlaki i trasy wycieczek', en: '🥾 trails and hiking routes'},
     home_aside_p4: {pl: '🛏️ noclegi i restauracje', en: '🛏️ lodging and restaurants'},
     home_aside_p5: {pl: '🔐 panel administratora', en: '🔐 admin panel'},
+    home_statistics: {pl: 'Statystyki', en: 'Statistics'},
     home_stat1: {pl: 'miejsc w bazie', en: 'locations in the database'},
     home_stat2: {pl: 'tras i szlaków', en: 'routes and trails'},
     home_stat3: {pl: 'plany wycieczek', en: 'trip plans'},
