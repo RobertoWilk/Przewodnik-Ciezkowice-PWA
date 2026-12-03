@@ -2559,3 +2559,17 @@ body.dark-theme .test-result.failed .test-status-pill {
 .place-title-link:hover {
   text-decoration: underline;
 }
+
+.module-link {
+  border: none;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.module-link:hover {
+  text-decoration: underline;
+}
