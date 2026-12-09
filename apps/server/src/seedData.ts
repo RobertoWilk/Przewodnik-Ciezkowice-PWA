@@ -780,6 +780,13 @@ export const seedPlacePhotos: Array<{ placeSlug: string; photos: PlacePhotoInput
         sourceUrl: 'materiał własny',
         isMain: false
       },
+      {
+        url: 'https://parafiaciezkowice.pl/images/153/9f513ced9807d27508844809801c9ced.webp',
+        caption: 'Kościół św. Andrzeja Apostoła',
+        sourceLabel: 'Strona internetowa',
+        sourceUrl: 'https://parafiaciezkowice.pl/',
+        isMain: false
+      },
     ]
   },
   {
