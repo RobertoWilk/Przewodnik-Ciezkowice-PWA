@@ -942,9 +942,10 @@ async function seedDefaultSettings() {
       [key]
     );
 
-    if (!existing) {
+    if (!existing || existing.value === '""' || existing.value === '') {
       await run(
-        'INSERT INTO app_settings (key, value) VALUES ($1, $2)',
+        `INSERT OR REPLACE INTO app_settings (key, value)
+         VALUES ($1, $2)`,
         [key, JSON.stringify(value)]
       );
     }
