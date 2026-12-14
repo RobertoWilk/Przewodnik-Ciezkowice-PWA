@@ -768,6 +768,38 @@ export async function seedIfEmpty() {
     }
   }
 
+  // Zdjęcia miejsc – pobieraj z osobnej tablicy seedPlacePhotos
+  for (const photoGroup of seedPlacePhotos) {
+    const place = await getOne<{ id: number }>(
+      'SELECT id FROM places WHERE slug = $1',
+      [photoGroup.placeSlug]
+    );
+
+    if (!place) {
+      console.log(
+        `[SEED] Nie znaleziono miejsca dla zdjęć: ${photoGroup.placeSlug}`
+      );
+      continue;
+    }
+
+    const photosCount = await getOne<{ count: number | string }>(
+      'SELECT COUNT(*) AS count FROM place_photos WHERE place_id = $1',
+      [place.id]
+    );
+
+    if (Number(photosCount?.count ?? 0) === 0) {
+      console.log(
+        `[SEED] Dodaję ${photoGroup.photos.length} zdjęć dla: ${photoGroup.placeSlug}`
+      );
+
+      await replacePlacePhotos(place.id, photoGroup.photos);
+    } else {
+      console.log(
+        `[SEED] Zdjęcia już istnieją dla: ${photoGroup.placeSlug}`
+      );
+    }
+  }
+
   // Trasy – dodawaj tylko te, których jeszcze nie ma
   for (const route of seedRoutes) {
     const existingRoute = await getOne<{ id: string }>(
