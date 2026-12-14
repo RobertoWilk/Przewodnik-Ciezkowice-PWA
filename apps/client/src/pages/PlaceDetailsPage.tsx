@@ -122,7 +122,12 @@ export function PlaceDetailsPage({ slug, token, onBack, onShowMap, onOpenAuth }:
               <h2>{localization.dtls_info[lang]}</h2>
               <dl className="meta-list wide-meta">
                 {place.pl.address && <><dt>{localization.dtls_addr[lang]}</dt><dd>{place.pl.address}</dd></>}
-                <dt>{localization.dtls_coor[lang]}</dt><dd>{place.pl.latitude.toFixed(6)}, {place.pl.longitude.toFixed(6)}</dd>
+                <dd>
+                  {Number.isFinite(Number(place.pl.latitude)) &&
+                  Number.isFinite(Number(place.pl.longitude))
+                    ? `${Number(place.pl.latitude).toFixed(6)}, ${Number(place.pl.longitude).toFixed(6)}`
+                    : 'Brak współrzędnych'}
+                </dd>
                 {placeLang.openingHours && <><dt>{localization.dtls_hrs[lang]}</dt><dd>{placeLang.openingHours}</dd></>}
                 {placeLang.ticketInfo && <><dt>{localization.dtls_tck[lang]}</dt><dd>{placeLang.ticketInfo}</dd></>}
                 {place.pl.phone && <><dt>{localization.dtls_phn[lang]}</dt><dd>{place.pl.phone}</dd></>}
