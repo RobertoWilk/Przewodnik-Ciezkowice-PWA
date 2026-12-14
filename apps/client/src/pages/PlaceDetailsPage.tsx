@@ -117,27 +117,71 @@ export function PlaceDetailsPage({ slug, token, onBack, onShowMap, onOpenAuth }:
             </article>
           </section>
 
-          <section className="detail-grid">
+                    <section className="detail-grid">
             <article className="article-card">
               <h2>{localization.dtls_info[lang]}</h2>
+
               <dl className="meta-list wide-meta">
-                {place.pl.address && <><dt>{localization.dtls_addr[lang]}</dt><dd>{place.pl.address}</dd></>}
+                {place.pl.address && (
+                  <>
+                    <dt>{localization.dtls_addr[lang]}</dt>
+                    <dd>{place.pl.address}</dd>
+                  </>
+                )}
+
+                <dt>{localization.dtls_coor[lang]}</dt>
                 <dd>
                   {Number.isFinite(Number(place.pl.latitude)) &&
                   Number.isFinite(Number(place.pl.longitude))
                     ? `${Number(place.pl.latitude).toFixed(6)}, ${Number(place.pl.longitude).toFixed(6)}`
                     : 'Brak współrzędnych'}
                 </dd>
-                {placeLang.openingHours && <><dt>{localization.dtls_hrs[lang]}</dt><dd>{placeLang.openingHours}</dd></>}
-                {placeLang.ticketInfo && <><dt>{localization.dtls_tck[lang]}</dt><dd>{placeLang.ticketInfo}</dd></>}
-                {place.pl.phone && <><dt>{localization.dtls_phn[lang]}</dt><dd>{place.pl.phone}</dd></>}
-                {place.pl.website && <><dt>{localization.dtls_web[lang]}</dt><dd><a href={place.pl.website} target="_blank" rel="noreferrer">{place.pl.website}</a></dd></>}
+
+                {placeLang.openingHours && (
+                  <>
+                    <dt>{localization.dtls_hrs[lang]}</dt>
+                    <dd>{placeLang.openingHours}</dd>
+                  </>
+                )}
+
+                {placeLang.ticketInfo && (
+                  <>
+                    <dt>{localization.dtls_tck[lang]}</dt>
+                    <dd>{placeLang.ticketInfo}</dd>
+                  </>
+                )}
+
+                {place.pl.phone && (
+                  <>
+                    <dt>{localization.dtls_phn[lang]}</dt>
+                    <dd>{place.pl.phone}</dd>
+                  </>
+                )}
+
+                {place.pl.website && (
+                  <>
+                    <dt>{localization.dtls_web[lang]}</dt>
+                    <dd>
+                      <a href={place.pl.website} target="_blank" rel="noreferrer">
+                        {place.pl.website}
+                      </a>
+                    </dd>
+                  </>
+                )}
               </dl>
             </article>
+
             <article className="article-card">
               <h2>{localization.dtls_srcs[lang]}</h2>
-              <p><a href={place.pl.sourceUrl} target="_blank" rel="noreferrer">{place.pl.sourceLabel}</a></p>
-              <p className="muted">{localization.dtls_imgcnt[lang]}: {photos.length}. {localization.dtls_addimg[lang]}</p>
+              <p>
+                <a href={place.pl.sourceUrl} target="_blank" rel="noreferrer">
+                  {place.pl.sourceLabel}
+                </a>
+              </p>
+              <p className="muted">
+                {localization.dtls_imgcnt[lang]}: {photos.length}.
+                {' '}{localization.dtls_addimg[lang]}
+              </p>
             </article>
           </section>
         </>
