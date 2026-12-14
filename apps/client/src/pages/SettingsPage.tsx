@@ -18,8 +18,8 @@ interface SettingsPageProps {
 const fallbackSettings: AppSettings = {
   appTitle: 'Przewodnik Ciężkowice',
   appSubtitle: 'PWA • mapa • trasy • historia',
-  contactEmail: '',
-  contactPhone: '',
+  contactEmail: 'kontakt@ciezkowice.local',
+  contactPhone: '+48 14 62 85 800',
   englishEnabled: true
 };
 
@@ -29,9 +29,22 @@ export function SettingsPage({ token, user, language, onSetLanguage, theme, onSe
   const [message, setMessage] = useState('');
   const isAdmin = Boolean(token && user?.role === 'admin');
 
-  useEffect(() => {
-    api.settings().then(setSettings).catch(console.error);
-  }, []);
+ useEffect(() => {
+  api.settings()
+    .then((data) => {
+      setSettings({
+        appTitle: data.appTitle || fallbackSettings.appTitle,
+        appSubtitle: data.appSubtitle || fallbackSettings.appSubtitle,
+        contactEmail: data.contactEmail || fallbackSettings.contactEmail,
+        contactPhone: data.contactPhone || fallbackSettings.contactPhone,
+        englishEnabled: data.englishEnabled ?? fallbackSettings.englishEnabled
+      });
+    })
+    .catch((error) => {
+      console.error('Nie udało się pobrać ustawień:', error);
+      setSettings(fallbackSettings);
+    });
+}, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
