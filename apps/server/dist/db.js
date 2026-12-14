@@ -47,6 +47,17 @@ export function initializeSchema() {
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
+    CREATE TABLE IF NOT EXISTS places_en (
+      places_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      short_description TEXT NOT NULL,
+      description TEXT NOT NULL,
+      opening_hours TEXT,
+      ticket_info TEXT,
+      tags TEXT NOT NULL DEFAULT '[]',
+      fun_fact TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS place_photos (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       place_id INTEGER NOT NULL,
@@ -73,11 +84,26 @@ export function initializeSchema() {
       source_url TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS routes_en (
+      route_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      duration TEXT NOT NULL,
+      description TEXT NOT NULL,
+      points_json TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS itineraries (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       slug TEXT NOT NULL UNIQUE,
       title TEXT NOT NULL,
       type TEXT NOT NULL,
+      description TEXT NOT NULL,
+      days_json TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS itineraries_en (
+      itin_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
       description TEXT NOT NULL,
       days_json TEXT NOT NULL
     );
@@ -102,6 +128,36 @@ export function initializeSchema() {
     CREATE TABLE IF NOT EXISTS app_settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS places_en (
+        places_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        short_description TEXT NOT NULL,
+        description TEXT NOT NULL,
+        opening_hours TEXT,
+        ticket_info TEXT,
+        tags TEXT NOT NULL DEFAULT '[]',
+        fun_fact TEXT,
+        PRIMARY KEY(places_id)
+    );
+
+
+    CREATE TABLE IF NOT EXISTS routes_en (
+        route_id INTEGER,
+        title TEXT NOT NULL,
+        duration TEXT NOT NULL,
+        description TEXT NOT NULL,
+        points_json TEXT NOT NULL,
+        PRIMARY KEY(route_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS itineraries_en (
+        itin_id INTEGER,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL,
+        days_json TEXT NOT NULL,
+        PRIMARY KEY(itin_id)
     );
   `);
     migrateUsersRoleSchema();
@@ -169,6 +225,18 @@ export function normalizePlace(row) {
         updatedAt: row.updated_at
     };
 }
+export function normalizePlaceLang(row) {
+    return {
+        id: row.places_id,
+        name: row.name,
+        shortDescription: row.short_description,
+        description: row.description,
+        openingHours: row.opening_hours,
+        ticketInfo: row.ticket_info,
+        tags: safeJson(row.tags, []),
+        funFact: row.fun_fact,
+    };
+}
 export function normalizePhoto(row) {
     return {
         id: row.id,
@@ -199,6 +267,15 @@ export function normalizeRoute(row) {
         sourceUrl: row.source_url
     };
 }
+export function normalizeRouteLang(row) {
+    return {
+        id: row.route_id,
+        title: row.title,
+        duration: row.duration,
+        description: row.description,
+        points: safeJson(row.points_json, [])
+    };
+}
 export function normalizeItinerary(row) {
     return {
         id: row.id,
@@ -209,12 +286,23 @@ export function normalizeItinerary(row) {
         days: safeJson(row.days_json, [])
     };
 }
-export function insertPlace(place) {
-    const result = run(`INSERT INTO places (
-      slug, name, category, short_description, description, latitude, longitude,
+export function normalizeItineraryLang(row) {
+    return {
+        itin_id: row.itin_id,
+        title: row.title,
+        description: row.description,
+        days: safeJson(row.days_json, [])
+    };
+}
+export function insertPlace(placeGroup) {
+    const place = placeGroup.pl;
+    const placeEn = placeGroup.en;
+    run(`INSERT INTO places (
+      id, slug, name, category, short_description, description, latitude, longitude,
       address, opening_hours, ticket_info, website, phone, image_url, source_label,
       source_url, tags, is_featured, fun_fact
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
+        place.id,
         place.slug,
         place.name,
         place.category,
@@ -234,10 +322,23 @@ export function insertPlace(place) {
         place.isFeatured ? 1 : 0,
         place.funFact ?? null
     ]);
-    const id = Number(result.lastInsertRowid);
-    replacePlacePhotos(id, place.photos ?? []);
+    run(`INSERT INTO places_en (
+      places_id, name, short_description, description, opening_hours, ticket_info, tags, fun_fact
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [
+        place.id,
+        placeEn.name,
+        placeEn.shortDescription,
+        placeEn.description,
+        placeEn.openingHours ?? null,
+        placeEn.ticketInfo ?? null,
+        JSON.stringify(placeEn.tags),
+        placeEn.funFact ?? null
+    ]);
+    replacePlacePhotos(place.id, place.photos ?? []);
 }
-export function updatePlace(id, place) {
+export function updatePlace(id, placeGroup) {
+    const place = placeGroup.pl;
+    const placeEn = placeGroup.en;
     run(`UPDATE places SET
       slug = ?, name = ?, category = ?, short_description = ?, description = ?,
       latitude = ?, longitude = ?, address = ?, opening_hours = ?, ticket_info = ?,
@@ -264,6 +365,19 @@ export function updatePlace(id, place) {
         place.funFact ?? null,
         id
     ]);
+    run(`UPDATE places_en SET
+      name = ?, short_description = ?, description = ?, opening_hours = ?, 
+      ticket_info = ?, tags = ?, fun_fact = ?
+    WHERE places_id = ?`, [
+        placeEn.name,
+        placeEn.shortDescription,
+        placeEn.description,
+        placeEn.openingHours ?? null,
+        placeEn.ticketInfo ?? null,
+        JSON.stringify(placeEn.tags),
+        placeEn.funFact ?? null,
+        id
+    ]);
     replacePlacePhotos(id, place.photos ?? []);
 }
 export function replacePlacePhotos(placeId, photos) {
@@ -275,9 +389,12 @@ export function replacePlacePhotos(placeId, photos) {
 export function insertPlacePhoto(placeId, photo) {
     run(`INSERT INTO place_photos (place_id, url, caption, source_label, source_url, is_main) VALUES (?, ?, ?, ?, ?, ?)`, [placeId, photo.url, photo.caption ?? null, photo.sourceLabel ?? null, photo.sourceUrl ?? null, photo.isMain ? 1 : 0]);
 }
-export function insertRoute(route) {
-    run(`INSERT INTO routes (slug, title, type, distance_km, duration, difficulty, description, points_json, source_label, source_url)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
+export function insertRoute(routeGroup) {
+    const route = routeGroup.pl;
+    const routeEn = routeGroup.en;
+    run(`INSERT INTO routes (id, slug, title, type, distance_km, duration, difficulty, description, points_json, source_label, source_url)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
+        route.id,
         route.slug,
         route.title,
         route.type,
@@ -289,8 +406,18 @@ export function insertRoute(route) {
         route.sourceLabel,
         route.sourceUrl
     ]);
+    run(`INSERT INTO routes_en (route_id, title, duration, description, points_json)
+     VALUES (?, ?, ?, ?, ?)`, [
+        routeEn.id,
+        routeEn.title,
+        routeEn.duration,
+        routeEn.description,
+        JSON.stringify(routeEn.points),
+    ]);
 }
-export function updateRoute(id, route) {
+export function updateRoute(id, routeGroup) {
+    const route = routeGroup.pl;
+    const routeEn = routeGroup.en;
     run(`UPDATE routes SET
       slug = ?, title = ?, type = ?, distance_km = ?, duration = ?, difficulty = ?,
       description = ?, points_json = ?, source_label = ?, source_url = ?
@@ -307,12 +434,27 @@ export function updateRoute(id, route) {
         route.sourceUrl,
         id
     ]);
+    run(`UPDATE routes_en SET
+      title = ?, duration = ?, description = ?, points_json = ?
+    WHERE route_id = ?`, [
+        routeEn.title,
+        routeEn.duration,
+        routeEn.description,
+        JSON.stringify(routeEn.points),
+        id
+    ]);
 }
-export function insertItinerary(itinerary) {
-    run(`INSERT INTO itineraries (slug, title, type, description, days_json) VALUES (?, ?, ?, ?, ?)`, [itinerary.slug, itinerary.title, itinerary.type, itinerary.description, JSON.stringify(itinerary.days)]);
+export function insertItinerary(itineraryGroup) {
+    const itinerary = itineraryGroup.pl;
+    const itineraryEn = itineraryGroup.en;
+    run(`INSERT INTO itineraries (id, slug, title, type, description, days_json) VALUES (?, ?, ?, ?, ?, ?)`, [itinerary.id, itinerary.slug, itinerary.title, itinerary.type, itinerary.description, JSON.stringify(itinerary.days)]);
+    run(`INSERT INTO itineraries_en (itin_id, title, description, days_json) VALUES (?, ?, ?, ?)`, [itinerary.id, itineraryEn.title, itineraryEn.description, JSON.stringify(itineraryEn.days)]);
 }
-export function updateItinerary(id, itinerary) {
+export function updateItinerary(id, itineraryGroup) {
+    const itinerary = itineraryGroup.pl;
+    const itineraryEn = itineraryGroup.en;
     run(`UPDATE itineraries SET slug = ?, title = ?, type = ?, description = ?, days_json = ? WHERE id = ?`, [itinerary.slug, itinerary.title, itinerary.type, itinerary.description, JSON.stringify(itinerary.days), id]);
+    run(`UPDATE itineraries_en SET title = ?, description = ?, days_json = ? WHERE itin_id = ?`, [itineraryEn.title, itineraryEn.description, JSON.stringify(itineraryEn.days), id]);
 }
 export function seedIfEmpty() {
     initializeSchema();

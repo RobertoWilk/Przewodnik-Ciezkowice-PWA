@@ -36,7 +36,7 @@ export function App() {
   const language = useLangStore((state) => state.language);
   const changeLang = useLangStore((state) => state.changeLang);
 
-    function navigate(nextView: ViewName, placeSlug?: string) {
+  function navigate(nextView: ViewName, placeSlug?: string) {
     const nextState = {
       view: nextView,
       placeSlug,
@@ -84,6 +84,8 @@ export function App() {
         setUser(null);
       });
   }, [token]);
+
+
 
   useEffect(() => {
     localStorage.setItem(languageKey, language);

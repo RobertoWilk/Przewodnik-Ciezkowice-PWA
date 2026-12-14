@@ -2,7 +2,7 @@
   "name": "ciezkowice-przewodnik",
   "version": "0.1.0",
   "private": true,
-  "description": "Przewodnik turystyczny po miejscowości Ciężkowice w formie aplikacji internetowej — PWA full-stack.",
+  "description": "Przewodnik w formie aplikacji mobilnej Ciężkowice — PWA full-stack.",
   "workspaces": [
     "apps/client",
     "apps/server"
@@ -20,13 +20,15 @@
     "admin:reset-password": "node scripts/reset-admin-password.mjs"
   },
   "devDependencies": {
+    "@types/pg": "^8.23.1",
     "concurrently": "^9.1.2",
+    "vite-plugin-pwa": "^2.0.0",
     "zustand": "^5.0.14"
   },
   "engines": {
     "node": ">=22.5.0"
   },
   "dependencies": {
-    "react-text-to-speech": "^5.1.10"
+    "pg": "^8.23.1"
   }
 }

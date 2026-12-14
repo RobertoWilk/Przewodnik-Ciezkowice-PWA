@@ -90,7 +90,7 @@ export function MapPage({ token }: MapPageProps) {
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+  attribution: '&copy; <a href=https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a?',
   referrerPolicy: 'strict-origin-when-cross-origin'
 }).addTo(map);
 

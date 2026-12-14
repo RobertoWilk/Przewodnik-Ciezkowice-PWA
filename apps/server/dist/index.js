@@ -6,13 +6,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { optionalAuth, requireAdmin, requireAuth, requireManager, signToken } from './auth.js';
-import { getAll, getAppSettings, getOne, insertItinerary, insertPlace, insertRoute, normalizeItinerary, normalizePlace, normalizeRoute, run, seedIfEmpty, updateItinerary, updateAppSettings, updatePlace, updateRoute } from './db.js';
+import { getAll, getAppSettings, getOne, insertItinerary, insertPlace, insertRoute, normalizeItinerary, normalizePlace, normalizeRoute, run, seedIfEmpty, updateItinerary, updateAppSettings, updatePlace, updateRoute, normalizeItineraryLang, normalizePlaceLang, normalizeRouteLang } from './db.js';
 seedIfEmpty();
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
 app.use(securityHeaders);
 app.use(cors());
-app.use(express.json({ limit: '15mb' }));
+app.use(express.json({ limit: '150mb' }));
 app.use(optionalAuth);
 app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', app: 'Przewodnik Ciężkowice', time: new Date().toISOString() });
@@ -35,23 +35,59 @@ app.get('/api/places', (req, res) => {
         where.push('category = ?');
         params.push(category);
     }
-    const sql = `SELECT * FROM places ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY is_featured DESC, name ASC`;
-    const rows = getAll(sql, params).map(normalizePlace);
-    res.json(rows);
+    const sql_pl = `
+    SELECT * FROM places
+    ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+    ORDER BY id ASC
+  `;
+    // Pobieramy tłumaczenia na podstawie ID przefiltrowanych miejsc.
+    // Nie filtrujemy bezpośrednio po category w places_en.
+    const sql_en = `
+    SELECT * FROM places_en
+    WHERE places_id IN (
+      SELECT id FROM places
+      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+    )
+    ORDER BY places_id ASC
+  `;
+    const rows_pl = getAll(sql_pl, params)
+        .map(normalizePlace);
+    const rows_en = getAll(sql_en, params)
+        .map(normalizePlaceLang);
+    res.json({
+        pl: rows_pl,
+        en: rows_en
+    });
 });
 app.get('/api/places/:slug', (req, res) => {
-    const row = getOne('SELECT * FROM places WHERE slug = ?', [req.params.slug]);
-    if (!row)
+    const row_pl = getOne('SELECT * FROM places WHERE slug = ?', [req.params.slug]);
+    if (!row_pl)
         return res.status(404).json({ message: 'Nie znaleziono miejsca.' });
-    res.json(normalizePlace(row));
+    const norm_row_pl = normalizePlace(row_pl);
+    const row_en = getOne('SELECT * FROM places_en WHERE places_id = ?', [norm_row_pl.id]);
+    if (!row_en)
+        return res.status(404).json({ message: 'Nie znaleziono miejsca w języku angielskim.' });
+    const norm_row_en = normalizePlaceLang(row_en);
+    res.json({
+        pl: norm_row_pl,
+        en: norm_row_en
+    });
 });
 app.get('/api/routes', (_req, res) => {
-    const rows = getAll('SELECT * FROM routes ORDER BY title ASC').map(normalizeRoute);
-    res.json(rows);
+    const rows_pl = getAll('SELECT * FROM routes ORDER BY id ASC').map(normalizeRoute);
+    const rows_en = getAll('SELECT * FROM routes_en ORDER BY route_id ASC').map(normalizeRouteLang);
+    res.json({
+        pl: rows_pl,
+        en: rows_en
+    });
 });
 app.get('/api/itineraries', (_req, res) => {
-    const rows = getAll('SELECT * FROM itineraries ORDER BY type ASC').map(normalizeItinerary);
-    res.json(rows);
+    const rows_pl = getAll('SELECT * FROM itineraries ORDER BY id ASC').map(normalizeItinerary);
+    const rows_en = getAll('SELECT * FROM itineraries_en ORDER BY itin_id ASC').map(normalizeItineraryLang);
+    res.json({
+        pl: rows_pl,
+        en: rows_en
+    });
 });
 app.get('/api/stats', (_req, res) => {
     const totalPlaces = getOne('SELECT COUNT(*) AS count FROM places')?.count ?? 0;
@@ -122,11 +158,18 @@ app.get('/api/me', requireAuth, (req, res) => {
     res.json(publicUser(user));
 });
 app.get('/api/me/favorites', requireAuth, (req, res) => {
-    const rows = getAll(`SELECT p.* FROM places p
+    const rows_pl = getAll(`SELECT p.* FROM places p
      INNER JOIN favorites f ON f.place_id = p.id
      WHERE f.user_id = ?
-     ORDER BY f.created_at DESC`, [req.user?.sub]).map(normalizePlace);
-    res.json(rows);
+     ORDER BY p.id ASC`, [req.user?.sub]).map(normalizePlace);
+    const rows_en = getAll(`SELECT p.* FROM places_en p
+     INNER JOIN favorites f ON f.place_id = p.places_id
+     WHERE f.user_id = ?
+     ORDER BY p.places_id ASC`, [req.user?.sub]).map(normalizePlaceLang);
+    res.json({
+        pl: rows_pl,
+        en: rows_en
+    });
 });
 app.post('/api/me/favorites/:placeId', requireAuth, (req, res) => {
     const placeId = Number(req.params.placeId);
@@ -233,7 +276,7 @@ app.post('/api/admin/places', requireManager, (req, res) => {
         return res.status(400).json({ message: 'Nieprawidłowe dane miejsca.' });
     try {
         insertPlace(place);
-        const created = getOne('SELECT * FROM places WHERE slug = ?', [place.slug]);
+        const created = getOne('SELECT * FROM places WHERE slug = ?', [place.pl.slug]);
         res.status(201).json(created ? normalizePlace(created) : null);
     }
     catch (error) {
@@ -260,6 +303,7 @@ app.put('/api/admin/places/:id', requireManager, (req, res) => {
 app.delete('/api/admin/places/:id', requireManager, (req, res) => {
     const id = Number(req.params.id);
     run('DELETE FROM places WHERE id = ?', [id]);
+    run('DELETE FROM places_en WHERE places_id = ?', [id]);
     res.status(204).send();
 });
 app.post('/api/admin/routes', requireManager, (req, res) => {
@@ -268,7 +312,7 @@ app.post('/api/admin/routes', requireManager, (req, res) => {
         return res.status(400).json({ message: 'Nieprawidłowe dane trasy.' });
     try {
         insertRoute(route);
-        const created = getOne('SELECT * FROM routes WHERE slug = ?', [route.slug]);
+        const created = getOne('SELECT * FROM routes WHERE slug = ?', [route.pl.slug]);
         res.status(201).json(created ? normalizeRoute(created) : null);
     }
     catch (error) {
@@ -294,15 +338,17 @@ app.put('/api/admin/routes/:id', requireManager, (req, res) => {
 });
 app.delete('/api/admin/routes/:id', requireManager, (req, res) => {
     run('DELETE FROM routes WHERE id = ?', [Number(req.params.id)]);
+    run('DELETE FROM routes_en WHERE route_id = ?', [Number(req.params.id)]);
     res.status(204).send();
 });
+//...
 app.post('/api/admin/itineraries', requireManager, (req, res) => {
     const itinerary = parseItineraryInput(req.body);
     if (!itinerary)
         return res.status(400).json({ message: 'Nieprawidłowe dane wycieczki.' });
     try {
         insertItinerary(itinerary);
-        const created = getOne('SELECT * FROM itineraries WHERE slug = ?', [itinerary.slug]);
+        const created = getOne('SELECT * FROM itineraries WHERE slug = ?', [itinerary.pl.slug]);
         res.status(201).json(created ? normalizeItinerary(created) : null);
     }
     catch (error) {
@@ -328,6 +374,7 @@ app.put('/api/admin/itineraries/:id', requireManager, (req, res) => {
 });
 app.delete('/api/admin/itineraries/:id', requireManager, (req, res) => {
     run('DELETE FROM itineraries WHERE id = ?', [Number(req.params.id)]);
+    run('DELETE FROM itineraries_en WHERE itin_id = ?', [Number(req.params.id)]);
     res.status(204).send();
 });
 const __filename = fileURLToPath(import.meta.url);
@@ -383,38 +430,52 @@ function clearLoginFailures(req) {
     loginAttempts.delete(clientKey(req));
 }
 function parsePlaceInput(body) {
-    const slug = cleanString(body.slug);
-    const name = cleanString(body.name);
-    const category = cleanString(body.category);
-    const shortDescription = cleanString(body.shortDescription);
-    const description = cleanString(body.description);
-    const latitude = Number(body.latitude);
-    const longitude = Number(body.longitude);
-    const sourceLabel = cleanString(body.sourceLabel);
-    const sourceUrl = cleanString(body.sourceUrl);
-    if (!slug || !name || !category || !shortDescription || !description || !Number.isFinite(latitude) || !Number.isFinite(longitude) || !sourceLabel || !sourceUrl) {
+    const id = Number(body.pl.id);
+    const slug = cleanString(body.pl.slug);
+    const name = cleanString(body.pl.name);
+    const category = cleanString(body.pl.category);
+    const shortDescription = cleanString(body.pl.shortDescription);
+    const description = cleanString(body.pl.description);
+    const latitude = Number(body.pl.latitude);
+    const longitude = Number(body.pl.longitude);
+    const sourceLabel = cleanString(body.pl.sourceLabel);
+    const sourceUrl = cleanString(body.pl.sourceUrl);
+    if (!id || !slug || !name || !category || !shortDescription || !description || !Number.isFinite(latitude) || !Number.isFinite(longitude) || !sourceLabel || !sourceUrl) {
         return null;
     }
     return {
-        slug,
-        name,
-        category,
-        shortDescription,
-        description,
-        latitude,
-        longitude,
-        address: cleanString(body.address) || undefined,
-        openingHours: cleanString(body.openingHours) || undefined,
-        ticketInfo: cleanString(body.ticketInfo) || undefined,
-        website: cleanString(body.website) || undefined,
-        phone: cleanString(body.phone) || undefined,
-        imageUrl: cleanString(body.imageUrl) || undefined,
-        sourceLabel,
-        sourceUrl,
-        tags: normalizeTags(body.tags),
-        isFeatured: Boolean(body.isFeatured),
-        funFact: cleanString(body.funFact) || undefined,
-        photos: normalizePhotos(body.photos)
+        pl: {
+            id,
+            slug,
+            name,
+            category,
+            shortDescription,
+            description,
+            latitude,
+            longitude,
+            address: cleanString(body.pl.address) || undefined,
+            openingHours: cleanString(body.pl.openingHours) || undefined,
+            ticketInfo: cleanString(body.pl.ticketInfo) || undefined,
+            website: cleanString(body.pl.website) || undefined,
+            phone: cleanString(body.pl.phone) || undefined,
+            imageUrl: cleanString(body.pl.imageUrl) || undefined,
+            sourceLabel,
+            sourceUrl,
+            tags: normalizeTags(body.pl.tags),
+            isFeatured: Boolean(body.pl.isFeatured),
+            funFact: cleanString(body.pl.funFact) || undefined,
+            photos: normalizePhotos(body.pl.photos)
+        },
+        en: {
+            id,
+            name: cleanString(body.en.name),
+            shortDescription: cleanString(body.en.shortDescription),
+            description: cleanString(body.en.description),
+            openingHours: cleanString(body.en.openingHours) || undefined,
+            ticketInfo: cleanString(body.en.ticketInfo) || undefined,
+            tags: normalizeTags(body.en.tags),
+            funFact: cleanString(body.en.funFact) || undefined
+        }
     };
 }
 function normalizeTags(value) {
@@ -448,40 +509,49 @@ function normalizePhotos(value) {
         .filter((photo) => photo.url);
 }
 function parseRouteInput(body) {
-    const slug = cleanString(body.slug);
-    const title = cleanString(body.title);
-    const type = cleanString(body.type);
-    const distanceKm = Number(body.distanceKm);
-    const duration = cleanString(body.duration);
-    const difficulty = cleanString(body.difficulty);
-    const description = cleanString(body.description);
-    const sourceLabel = cleanString(body.sourceLabel);
-    const sourceUrl = cleanString(body.sourceUrl);
-    const points = normalizeRoutePoints(body.points);
-    if (!slug ||
-        !title ||
-        !['walking', 'cycling', 'trail'].includes(type) ||
-        !Number.isFinite(distanceKm) ||
-        !duration ||
-        !['łatwa', 'średnia', 'trudna'].includes(difficulty) ||
-        !description ||
-        !sourceLabel ||
-        !sourceUrl ||
-        points.length < 2) {
+    const id = Number(body.pl.id);
+    const slug = cleanString(body.pl.slug);
+    const title = cleanString(body.pl.title);
+    const type = cleanString(body.pl.type);
+    const distanceKm = Number(body.pl.distanceKm);
+    const duration = cleanString(body.pl.duration);
+    const difficulty = cleanString(body.pl.difficulty);
+    const description = cleanString(body.pl.description);
+    const sourceLabel = cleanString(body.pl.sourceLabel);
+    const sourceUrl = cleanString(body.pl.sourceUrl);
+    const points = normalizeRoutePoints(body.pl.points);
+    const titleEn = cleanString(body.en.title);
+    const durationEn = cleanString(body.en.duration);
+    const descriptionEn = cleanString(body.en.description);
+    const pointsEn = normalizeRoutePoints(body.en.points);
+    if (!id || !slug || !title || !['walking', 'cycling', 'trail'].includes(type) || !Number.isFinite(distanceKm) || !duration ||
+        !['łatwa', 'średnia', 'trudna'].includes(difficulty) || !description || !sourceLabel || !sourceUrl || points.length < 2 ||
+        !titleEn || !durationEn || !descriptionEn || !pointsEn) {
         return null;
     }
-    return { slug, title, type, distanceKm, duration, difficulty, description, points, sourceLabel, sourceUrl };
+    return {
+        pl: { id, slug, title, type, distanceKm, duration, difficulty, description, points, sourceLabel, sourceUrl },
+        en: { id, title: titleEn, duration: durationEn, description: descriptionEn, points: pointsEn }
+    };
 }
 function parseItineraryInput(body) {
-    const slug = cleanString(body.slug);
-    const title = cleanString(body.title);
-    const type = cleanString(body.type);
-    const description = cleanString(body.description);
-    const days = Array.isArray(body.days) ? body.days : [];
-    if (!slug || !title || !['one_day', 'two_day'].includes(type) || !description || days.length === 0) {
+    const id = Number(body.pl.id);
+    const slug = cleanString(body.pl.slug);
+    const title = cleanString(body.pl.title);
+    const type = cleanString(body.pl.type);
+    const description = cleanString(body.pl.description);
+    const days = Array.isArray(body.pl.days) ? body.pl.days : [];
+    const titleEn = cleanString(body.en.title);
+    const descriptionEn = cleanString(body.en.description);
+    const daysEn = Array.isArray(body.en.days) ? body.en.days : [];
+    if (!id || !slug || !title || !['one_day', 'two_day'].includes(type) || !description || days.length === 0 ||
+        !titleEn || !descriptionEn || daysEn.length === 0) {
         return null;
     }
-    return { slug, title, type, description, days: days };
+    return {
+        pl: { id, slug, title, type, description, days: days },
+        en: { id, title: titleEn, description: descriptionEn, days: daysEn }
+    };
 }
 function normalizeRoutePoints(value) {
     if (!Array.isArray(value))
