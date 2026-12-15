@@ -346,8 +346,16 @@ app.get('/api/sources', async (_req, res) => {
 });
 
 
-app.get('/api/settings', (_req, res) => {
-  res.json(getAppSettings());
+app.get('/api/settings', async (_req, res) => {
+  try {
+    const settings = await getAppSettings();
+    res.json(settings);
+  } catch (error) {
+    console.error('Błąd pobierania ustawień:', error);
+    res.status(500).json({
+      message: 'Nie udało się pobrać ustawień aplikacji.'
+    });
+  }
 });
 
 app.post('/api/search-history', (req: AuthedRequest, res) => {
@@ -810,15 +818,24 @@ app.delete('/api/admin/users/:id', requireAdmin, (req: AuthedRequest, res) => {
   res.status(204).send();
 });
 
-app.put('/api/admin/settings', requireAdmin, (req, res) => {
-  updateAppSettings({
-    appTitle: cleanString(req.body?.appTitle) || undefined,
-    appSubtitle: cleanString(req.body?.appSubtitle) || undefined,
-    contactEmail: cleanString(req.body?.contactEmail) || undefined,
-    contactPhone: cleanString(req.body?.contactPhone) || undefined,
-    englishEnabled: Boolean(req.body?.englishEnabled)
-  });
-  res.json(getAppSettings());
+app.put('/api/admin/settings', requireAdmin, async (req, res) => {
+  try {
+    await updateAppSettings({
+      appTitle: cleanString(req.body?.appTitle) || undefined,
+      appSubtitle: cleanString(req.body?.appSubtitle) || undefined,
+      contactEmail: cleanString(req.body?.contactEmail) || undefined,
+      contactPhone: cleanString(req.body?.contactPhone) || undefined,
+      englishEnabled: Boolean(req.body?.englishEnabled)
+    });
+
+    const settings = await getAppSettings();
+    res.json(settings);
+  } catch (error) {
+    console.error('Błąd aktualizacji ustawień:', error);
+    res.status(500).json({
+      message: 'Nie udało się zapisać ustawień aplikacji.'
+    });
+  }
 });
 
 
