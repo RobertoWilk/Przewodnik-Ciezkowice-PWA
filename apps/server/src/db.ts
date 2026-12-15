@@ -447,7 +447,7 @@ export function normalizePhoto(row: DbPlacePhotoRow) {
     caption: row.caption,
     sourceLabel: row.source_label,
     sourceUrl: row.source_url,
-    isMain: Boolean(row.is_main),
+    isMain: Number(row.is_main) === 1,
     createdAt: row.created_at
   };
 }
@@ -615,11 +615,35 @@ export async function updatePlace(id: number, placeGroup: PlaceGroupInput) {
   await replacePlacePhotos(id, place.photos ?? []);
 }
 
-export async function replacePlacePhotos(placeId: number, photos: PlacePhotoInput[]) {
-  await run('DELETE FROM place_photos WHERE place_id = $1', [placeId]);
-  photos
-    .filter((photo) => photo.url)
-    .forEach((photo, index) => insertPlacePhoto(placeId, { ...photo, isMain: photo.isMain ?? index === 0 }));
+export async function replacePlacePhotos(
+  placeId: number,
+  photos: PlacePhotoInput[]
+) {
+  await run(
+    'DELETE FROM place_photos WHERE place_id = $1',
+    [placeId]
+  );
+
+  const validPhotos = photos.filter(
+    (photo) => photo.url && photo.url.trim() !== ''
+  );
+
+  if (validPhotos.length === 0) return;
+
+  const mainIndex = validPhotos.findIndex(
+    (photo) => photo.isMain === true
+  );
+
+  for (let index = 0; index < validPhotos.length; index++) {
+    const photo = validPhotos[index];
+
+    await insertPlacePhoto(placeId, {
+      ...photo,
+      isMain: mainIndex === -1
+        ? index === 0
+        : index === mainIndex
+    });
+  }
 }
 
 export async function insertPlacePhoto(placeId: number, photo: PlacePhotoInput) {
