@@ -1274,19 +1274,17 @@ function parsePhotosForEditor(value: string): PlacePhoto[] {
 }
 
 function normalizePhotoDrafts(photos: PlacePhoto[]): PlacePhoto[] {
-  const cleaned = photos.map((photo, index) => ({
+  const mainIndex = photos.findIndex(
+    (photo) => photo.isMain === true
+  );
+
+  return photos.map((photo, index) => ({
     url: photo.url ?? '',
     caption: photo.caption ?? '',
     sourceLabel: photo.sourceLabel ?? '',
     sourceUrl: photo.sourceUrl ?? '',
-    isMain: Boolean(photo.isMain) || index === 0 && !photos.some((item) => item.isMain)
+    isMain: mainIndex === -1 ? index === 0 : index === mainIndex
   }));
-
-  if (cleaned.length && !cleaned.some((photo) => photo.isMain)) {
-    cleaned[0].isMain = true;
-  }
-
-  return cleaned;
 }
 
 function parseRoutePointsForEditor(valuePl: string, valueEn: string): RoutePointLang[] {
