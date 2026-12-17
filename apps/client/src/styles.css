@@ -2588,3 +2588,120 @@ body.dark-theme .test-result.failed .test-status-pill {
   background: #176b4b;
   border-color: #ffffff;
 }
+
+/* Statystyki aplikacji i rozkład miejsc */
+.stats-grid article {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(27, 67, 50, 0.06);
+}
+
+.stats-grid article span {
+  line-height: 1.4;
+}
+
+.stats-grid article small,
+.stats-source-link {
+  font-size: 0.76rem;
+  color: var(--green-2);
+}
+
+.stats-source-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-category-stats {
+  margin: 1.5rem 0 2.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--paper);
+}
+
+.home-category-stats .section-heading {
+  margin-top: 0;
+}
+
+.home-category-stats .section-heading h2,
+.admin-dashboard-stats .section-heading h2 {
+  margin: 0.35rem 0;
+  color: var(--green);
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.category-stats-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.category-stat-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.92rem;
+}
+
+.category-stat-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(45, 106, 79, 0.12);
+}
+
+.category-stat-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green-2);
+}
+
+.admin-dashboard-stats {
+  margin-bottom: 1.5rem;
+}
+
+.admin-dashboard-stats .section-heading {
+  margin: 0 0 0.8rem;
+}
+
+.admin-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+.admin-activity-chart {
+  margin-top: 1rem;
+  padding: 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+.admin-activity-chart h3 {
+  margin: 0 0 0.25rem;
+  color: var(--green);
+}
+
+.admin-activity-chart > p {
+  margin: 0 0 1rem;
+  color: var(--green-2);
+  font-size: 0.88rem;
+}
+
+.admin-activity-row + .admin-activity-row {
+  margin-top: 0.85rem;
+}
+
+.admin-activity-row > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.3rem;
+}
