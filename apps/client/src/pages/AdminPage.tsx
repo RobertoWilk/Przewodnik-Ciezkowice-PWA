@@ -650,12 +650,39 @@ export function AdminPage({ token, user, onOpenAuth }: AdminPageProps) {
       {adminHeader}
 
       {dashboard && (
+        <section className="admin-dashboard-stats">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">{localization.admin_dashboard_eyebrow[lang]}</span>
+              <h2>{localization.admin_dashboard_title[lang]}</h2>
+            </div>
+          </div>
         <div className="stats-grid admin-stats">
           <article><strong>{dashboard.places}</strong><span>{localization.admin_stat_plc_sm[lang]}</span></article>
           <article><strong>{dashboard.routes}</strong><span>{localization.admin_stat_rou_sm[lang]}</span></article>
           <article><strong>{dashboard.itineraries}</strong><span>{localization.admin_stat_trp_sm[lang]}</span></article>
+          <article><strong>{dashboard.users}</strong><span>{localization.admin_stat_users_sm[lang]}</span></article>
+          <article><strong>{dashboard.searches}</strong><span>{localization.admin_stat_searches_sm[lang]}</span></article>
           <article><strong>{dashboard.favorites}</strong><span>{localization.admin_stat_fav_sm[lang]}</span></article>
         </div>
+        <div className="admin-activity-chart">
+          <h3>{localization.admin_activity_chart_title[lang]}</h3>
+          <p>{localization.admin_activity_chart_hint[lang]}</p>
+          {[
+            { label: localization.admin_stat_users_sm[lang], value: dashboard.users },
+            { label: localization.admin_stat_searches_sm[lang], value: dashboard.searches },
+            { label: localization.admin_stat_fav_sm[lang], value: dashboard.favorites }
+          ].map((item) => {
+            const maxValue = Math.max(dashboard.users, dashboard.searches, dashboard.favorites, 1);
+            return (
+              <div className="admin-activity-row" key={item.label}>
+                <div><span>{item.label}</span><strong>{item.value}</strong></div>
+                <div className="category-stat-track"><span style={{ width: `${(item.value / maxValue) * 100}%` }} /></div>
+              </div>
+            );
+          })}
+        </div>
+        </section>
       )}
 
       <div className="segmented admin-tabs" role="tablist" aria-label={localization.admin_modules[lang]}>
