@@ -2747,3 +2747,11 @@ body.dark-theme .test-result.failed .test-status-pill {
     height: 230px;
   }
 }
+.postcard-description {
+  margin: 0;
+  padding: 0 0.5rem 0.8rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  text-align: center;
+}
