@@ -171,18 +171,29 @@ export function PlaceDetailsPage({ slug, token, onBack, onShowMap, onOpenAuth }:
               </dl>
             </article>
 
-            <article className="article-card">
-              <h2>{localization.dtls_srcs[lang]}</h2>
-              <p>
-                <a href={place.pl.sourceUrl} target="_blank" rel="noreferrer">
-                  {place.pl.sourceLabel}
-                </a>
-              </p>
-              <p className="muted">
-                {localization.dtls_imgcnt[lang]}: {photos.length}.
-                {' '}{localization.dtls_addimg[lang]}
-              </p>
-            </article>
+           
+<article className="article-card">
+  <h2>{localization.dtls_srcs[lang]}</h2>
+  <p>
+    {place.pl.sourceUrl &&
+    /^https?:\/\//i.test(place.pl.sourceUrl) ? (
+      <a
+        href={place.pl.sourceUrl}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {place.pl.sourceLabel}
+      </a>
+    ) : (
+      <span>{place.pl.sourceLabel}</span>
+    )}
+  </p>
+  <p className="muted">
+    {localization.dtls_imgcnt[lang]}: {photos.length}.
+    {' '}{localization.dtls_addimg[lang]}
+  </p>
+</article>
+
           </section>
         </>
       )}
