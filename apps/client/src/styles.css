@@ -2755,3 +2755,16 @@ body.dark-theme .test-result.failed .test-status-pill {
   line-height: 1.6;
   text-align: center;
 }
+.postcard-source {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.postcard-source a {
+  color: var(--primary);
+  text-decoration: underline;
+}
