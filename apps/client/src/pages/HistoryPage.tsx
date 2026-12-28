@@ -5,32 +5,32 @@ import { LanguageCode } from '../types/Language';
 
 const postcards = [
   {
-    src: '/images/kasna-dolna.webp',
+    src: '/images/kasna-dolna.webp.jpg',
     title: 'Kaśna Dolna (koło Ciężkowic)',
     titleEn: 'Kaśna Dolna (near Ciężkowice)',
   },
   {
-    src: '/images/kosciol-ciezkowice.webp',
+    src: '/images/kosciol-ciezkowice.webp.jpg',
     title: 'Kościół w Ciężkowicach',
     titleEn: 'Church in Ciężkowice',
   },
   {
-    src: '/images/rynek-ciezkowice.webp',
+    src: '/images/rynek-ciezkowice.webp.jpg',
     title: 'Rynek w Ciężkowicach',
     titleEn: 'Market square in Ciężkowice',
   },
   {
-    src: '/images/skala-grunwaldzka.webp',
+    src: '/images/skala-grunwaldzka.webp.jpg',
     title: 'Skała Grunwaldzka w Ciężkowicach',
     titleEn: 'Grunwald Rock in Ciężkowice',
   },
   {
-    src: '/images/kamieniolomy-ciezkowice.webp',
+    src: '/images/kamieniolomy-ciezkowice.webp.jpg',
     title: 'Kamieniołomy w Ciężkowicach',
     titleEn: 'Quarries in Ciężkowice',
   },
   {
-    src: '/images/skala-czarownica.webp',
+    src: '/images/skala-czarownica.webp.jpg',
     title: 'Skała Czarownica w Ciężkowicach',
     titleEn: 'Witch Rock in Ciężkowice',
   },
