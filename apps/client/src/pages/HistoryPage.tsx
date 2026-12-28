@@ -127,6 +127,20 @@ export function HistoryPage() {
   ))}
 </div>
 
+        <div className="postcard-source">
+  <p>
+    {lang === 'pl'
+      ? 'Pocztówki udostępnione dzięki uprzejmości właściciela strony: '
+      : 'Postcards used with the kind permission of the website owner: '}
+    <a
+      href="https://widokowki.gorlice.pl/index.php?cat=main"
+      target="_blank"
+      rel="noreferrer"
+    >
+      Gorlice i okolice na starej widokówce
+    </a>.
+  </p>
+</div>
       </section>
 
       <p className="source-note">
