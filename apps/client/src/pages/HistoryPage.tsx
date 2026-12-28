@@ -3,38 +3,52 @@ import { localization } from '../localization';
 import { useLangStore } from '../stores/LangStore';
 import { LanguageCode } from '../types/Language';
 
+
 const postcards = [
   {
     src: '/images/kasna-dolna.webp.jpg',
     title: 'Kaśna Dolna (koło Ciężkowic)',
     titleEn: 'Kaśna Dolna (near Ciężkowice)',
+    description: 'Pocztówka przedstawia dawny widok Kaśnej Dolnej, miejscowości położonej w pobliżu Ciężkowic. Jest to pamiątka ukazująca krajobraz i charakter okolicy.',
+    descriptionEn: 'The postcard presents an old view of Kaśna Dolna, a village near Ciężkowice. It preserves the landscape and character of the surrounding area.',
   },
   {
     src: '/images/kosciol-ciezkowice.webp.jpg',
     title: 'Kościół w Ciężkowicach',
     titleEn: 'Church in Ciężkowice',
+    description: 'Pocztówka przedstawia kościół w Ciężkowicach, będący ważnym elementem lokalnego krajobrazu. Fotografia pozwala zobaczyć, jak świątynia prezentowała się w przeszłości.',
+    descriptionEn: 'The postcard shows the church in Ciężkowice, an important feature of the local landscape. The photograph offers a glimpse of how the church looked in the past.',
   },
   {
     src: '/images/rynek-ciezkowice.webp.jpg',
     title: 'Rynek w Ciężkowicach',
     titleEn: 'Market square in Ciężkowice',
+    description: 'Pocztówka ukazuje dawny rynek w Ciężkowicach wraz z otaczającą go zabudową. Przedstawiony widok pozwala przyjrzeć się wyglądowi centrum miejscowości w minionych latach.',
+    descriptionEn: 'The postcard shows the former market square in Ciężkowice and the buildings surrounding it. The view offers a glimpse of the town centre as it appeared in the past.',
   },
   {
     src: '/images/skala-grunwaldzka.webp.jpg',
     title: 'Skała Grunwaldzka w Ciężkowicach',
     titleEn: 'Grunwald Rock in Ciężkowice',
+    description: 'Pocztówka przedstawia Skałę Grunwaldzką, jedną z charakterystycznych formacji skalnych w okolicach Ciężkowic. Na fotografii można dostrzec jej naturalne ukształtowanie oraz otaczającą ją roślinność.',
+    descriptionEn: 'The postcard presents Grunwald Rock, one of the distinctive rock formations near Ciężkowice. The photograph shows its natural shape and the surrounding vegetation.',
   },
   {
     src: '/images/kamieniolomy-ciezkowice.webp.jpg',
     title: 'Kamieniołomy w Ciężkowicach',
     titleEn: 'Quarries in Ciężkowice',
+    description: 'Pocztówka przedstawia kamieniołomy w Ciężkowicach oraz prace prowadzone w skalistym terenie. Jest interesującym świadectwem dawnego wykorzystania lokalnych zasobów skalnych.',
+    descriptionEn: 'The postcard shows the quarries in Ciężkowice and work carried out in the rocky terrain. It provides an interesting glimpse into the former use of local stone resources.',
   },
   {
     src: '/images/skala-czarownica.webp.jpg',
     title: 'Skała Czarownica w Ciężkowicach',
     titleEn: 'Witch Rock in Ciężkowice',
+    description: 'Pocztówka ukazuje Skałę Czarownicę, charakterystyczną formację skalną w okolicach Ciężkowic. Jej nietypowy kształt sprawia, że jest jednym z rozpoznawalnych elementów tutejszego krajobrazu.',
+    descriptionEn: 'The postcard shows Witch Rock, a distinctive rock formation near Ciężkowice. Its unusual shape makes it one of the recognizable features of the local landscape.',
   },
 ];
+
 
 export function HistoryPage() {
   const lang: LanguageCode = useLangStore((store) => store.language);
@@ -103,9 +117,11 @@ export function HistoryPage() {
                 loading="lazy"
               />
               <figcaption>
-                {lang === 'pl' ? postcard.title : postcard.titleEn}
-              </figcaption>
-            </figure>
+  {lang === 'pl' ? postcard.title : postcard.titleEn}
+</figcaption>
+<p className="postcard-description">
+  {lang === 'pl' ? postcard.description : postcard.descriptionEn}
+</p>
           ))}
         </div>
       </section>
