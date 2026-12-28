@@ -108,22 +108,25 @@ export function HistoryPage() {
             : 'Archival postcards showing historical views of Ciężkowice and its surroundings.'}
         </p>
 
-        <div className="postcard-gallery">
-          {postcards.map((postcard) => (
-            <figure className="postcard-item" key={postcard.src}>
-              <img
-                src={postcard.src}
-                alt={lang === 'pl' ? postcard.title : postcard.titleEn}
-                loading="lazy"
-              />
-              <figcaption>
-  {lang === 'pl' ? postcard.title : postcard.titleEn}
-</figcaption>
-<p className="postcard-description">
-  {lang === 'pl' ? postcard.description : postcard.descriptionEn}
-</p>
-          ))}
-        </div>
+       
+<div className="postcard-gallery">
+  {postcards.map((postcard) => (
+    <figure className="postcard-item" key={postcard.src}>
+      <img
+        src={postcard.src}
+        alt={lang === 'pl' ? postcard.title : postcard.titleEn}
+        loading="lazy"
+      />
+      <figcaption>
+        {lang === 'pl' ? postcard.title : postcard.titleEn}
+      </figcaption>
+      <p className="postcard-description">
+        {lang === 'pl' ? postcard.description : postcard.descriptionEn}
+      </p>
+    </figure>
+  ))}
+</div>
+
       </section>
 
       <p className="source-note">
