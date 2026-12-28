@@ -2705,3 +2705,45 @@ body.dark-theme .test-result.failed .test-status-pill {
   gap: 1rem;
   margin-bottom: 0.3rem;
 }
+
+.postcard-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin-top: 1.5rem;
+}
+
+.postcard-item {
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.postcard-item img {
+  display: block;
+  width: 100%;
+  height: 260px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #eee8d8;
+}
+
+.postcard-item figcaption {
+  padding: 0.8rem 0.3rem 0.2rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--green);
+}
+
+@media (max-width: 680px) {
+  .postcard-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .postcard-item img {
+    height: 230px;
+  }
+}
