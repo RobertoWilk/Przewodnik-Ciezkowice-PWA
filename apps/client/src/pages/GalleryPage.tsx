@@ -177,9 +177,22 @@ export function GalleryPage({ onOpenPlace }: GalleryPageProps) {
                     {localization.gall_img_lrg[lang]} {selectedIndex + 1 > 0 ? selectedIndex + 1 : 1} {localization.gall_from[lang]} {visibleItems.length}.
                     {localization.gall_dlg_instr[lang]}
                   </p>
-                  <a href={selected.sourceUrl} target="_blank" rel="noreferrer">
-                    {localization.gall_dlg_src[lang]} {selected.sourceLabel}
-                  </a>
+                  
+{selected.sourceUrl &&
+/^https?:\/\//i.test(selected.sourceUrl) ? (
+  <a
+    href={selected.sourceUrl}
+    target="_blank"
+    rel="noreferrer"
+  >
+    {localization.gall_dlg_src[lang]} {selected.sourceLabel}
+  </a>
+) : (
+  <p>
+    {localization.gall_dlg_src[lang]} {selected.sourceLabel}
+  </p>
+)}
+
                   <div className="gallery-dialog-actions">
                     <button className="secondary" onClick={() => onOpenPlace(selected.place)}>
                       {localization.gall_dlg_dtl[lang]}
