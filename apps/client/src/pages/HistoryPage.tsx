@@ -7,10 +7,10 @@ import { LanguageCode } from '../types/Language';
 const postcards = [
   {
     src: '/images/kasna-dolna.webp.jpg',
-    title: 'Kaśna Dolna (koło Ciężkowic)',
-    titleEn: 'Kaśna Dolna (near Ciężkowice)',
-    description: 'Pocztówka przedstawia dawny widok Kaśnej Dolnej, miejscowości położonej w pobliżu Ciężkowic. Jest to pamiątka ukazująca krajobraz i charakter okolicy.',
-    descriptionEn: 'The postcard presents an old view of Kaśna Dolna, a village near Ciężkowice. It preserves the landscape and character of the surrounding area.',
+    title: 'Kąśna Dolna (koło Ciężkowic)',
+    titleEn: 'Kąśna Dolna (near Ciężkowice)',
+    description: 'Pocztówka przedstawia dawny widok Kąśnej Dolnej, miejscowości położonej w pobliżu Ciężkowic. Jest to pamiątka ukazująca krajobraz i charakter okolicy.',
+    descriptionEn: 'The postcard presents an old view of Kąśna Dolna, a village near Ciężkowice. It preserves the landscape and character of the surrounding area.',
   },
   {
     src: '/images/kosciol-ciezkowice.webp.jpg',
